@@ -336,15 +336,25 @@ A private taxonomy for controlling post visibility in listings. It is registered
 | Term             | Slug               | Effect                                                                                                               |
 | ---------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Hidden on Index  | `hidden-on-index`  | Post excluded from `/publications` and archive pages. Singular collection landing-page listings skip this exclusion. |
-| Hidden on Search | `hidden-on-search` | Post excluded from internal search results                                                                           |
+| Hidden on Search | `hidden-on-search` | Legacy. Still excluded from search results until migrated to ElasticPress's `ep_exclude_from_search` meta            |
 
 ### Block Editor UI
 
-Posts with `prc-publication-listing` or `prc-post-visibility` support show visibility toggles in the post status panel:
+Posts with `prc-publication-listing` or `prc-post-visibility` support show visibility checkboxes in the post status panel, below ElasticPress's **Exclude from search results**:
 
-- **Hide on Publications Archive**: Toggles `hidden-on-index` term
-- **Hide on Internal Search**: Toggles `hidden-on-search` term
-- **Hide from Search Engines**: Toggles `noindex` (requires prc-schema-seo support)
+- **Hide on publications archive**: Sets the `hidden-on-index` term
+- **Hide from search engines**: Sets `noindex` (requires prc-schema-seo support)
+
+Use ElasticPress's **Exclude from search results** checkbox to hide a post from site search.
+
+### Migrating `hidden-on-search`
+
+Move legacy `hidden-on-search` posts to ElasticPress's `ep_exclude_from_search` meta and remove the term. The command defaults to a dry run and is safe to re-run:
+
+```bash
+wp prc publication-listing migrate-hidden-on-search
+wp prc publication-listing migrate-hidden-on-search --dry-run=false
+```
 
 ### Programmatic Control
 
@@ -353,10 +363,10 @@ Posts with `prc-publication-listing` or `prc-post-visibility` support show visib
 wp_set_object_terms( $post_id, 'hidden-on-index', '_post_visibility', true );
 
 // Hide from search
-wp_set_object_terms( $post_id, 'hidden-on-search', '_post_visibility', true );
+update_post_meta( $post_id, 'ep_exclude_from_search', true );
 
 // Remove visibility restrictions
-wp_remove_object_terms( $post_id, array( 'hidden-on-index', 'hidden-on-search' ), '_post_visibility' );
+wp_remove_object_terms( $post_id, 'hidden-on-index', '_post_visibility' );
 
 // Check visibility
 $terms = wp_get_object_terms( $post_id, '_post_visibility', array( 'fields' => 'slugs' ) );
@@ -448,7 +458,7 @@ add_filter( 'prc_platform_pub_listing_default_visibility', function( $defaults )
 } );
 ```
 
-Editors can still uncheck **Hide on Publications Archive** in the post status panel; cleared terms are not re-applied on later saves.
+Editors can still uncheck **Hide on publications archive** in the post status panel; cleared terms are not re-applied on later saves.
 
 ## Best Practices
 

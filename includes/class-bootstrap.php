@@ -76,6 +76,7 @@ class Bootstrap {
 		// Load files...
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-query.php';
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-archive-redirects.php';
+		require_once plugin_dir_path( __DIR__ ) . '/includes/cli/class-hidden-on-search-command.php';
 	}
 
 	/**
@@ -161,6 +162,10 @@ class Bootstrap {
 
 		$archive_redirects = new Archive_Redirects();
 		$this->loader->add_action( 'template_redirect', $archive_redirects, 'redirect_years_archive' );
+
+		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( CLI\Hidden_On_Search_Command::class ) ) {
+			CLI\Hidden_On_Search_Command::register();
+		}
 	}
 
 	/**

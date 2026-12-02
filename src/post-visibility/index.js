@@ -1,53 +1,47 @@
 /**
  * WordPress Dependencies
  */
-import { FormToggle } from '@wordpress/components';
+import { CheckboxControl } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
+import { useEffect } from '@wordpress/element';
 import { useEntityProp } from '@wordpress/core-data';
 import { registerPlugin } from '@wordpress/plugins';
 import { PluginPostStatusInfo } from '@wordpress/editor';
 
 function PRCPostVisibility() {
-	const { editPost } = useDispatch('core/editor');
+	const { editPost, removeEditorPanel } = useDispatch('core/editor');
 
-	const {
-		selectedPostVisibilityTerms,
-		hiddenOnIndexTermId,
-		hiddenOnSearchTermId,
-		postType,
-	} = useSelect((select) => {
-		const _selectedPostVisibilityTermIds =
-			select('core/editor').getEditedPostAttribute('_post_visibility') ??
-			[];
-		const postVisibilityTerms = select('core').getEntityRecords(
-			'taxonomy',
-			'_post_visibility'
-		);
+	// The toggles below own visibility, so the core taxonomy panel is redundant.
+	useEffect(() => {
+		removeEditorPanel('taxonomy-panel-_post_visibility');
+	}, [removeEditorPanel]);
 
-		// Find the term IDs for our visibility terms
-		const hiddenOnIndexTerm = postVisibilityTerms?.find(
-			(term) => term.slug === 'hidden-on-index'
-		);
-		const hiddenOnSearchTerm = postVisibilityTerms?.find(
-			(term) => term.slug === 'hidden-on-search'
-		);
+	const { selectedPostVisibilityTerms, hiddenOnIndexTermId, postType } =
+		useSelect((select) => {
+			const _selectedPostVisibilityTermIds =
+				select('core/editor').getEditedPostAttribute(
+					'_post_visibility'
+				) ?? [];
+			const postVisibilityTerms = select('core').getEntityRecords(
+				'taxonomy',
+				'_post_visibility'
+			);
 
-		return {
-			selectedPostVisibilityTerms: _selectedPostVisibilityTermIds,
-			hiddenOnIndexTermId: hiddenOnIndexTerm?.id,
-			hiddenOnSearchTermId: hiddenOnSearchTerm?.id,
-			postType: select('core/editor').getCurrentPostType(),
-		};
-	}, []);
+			const hiddenOnIndexTerm = postVisibilityTerms?.find(
+				(term) => term.slug === 'hidden-on-index'
+			);
+
+			return {
+				selectedPostVisibilityTerms: _selectedPostVisibilityTermIds,
+				hiddenOnIndexTermId: hiddenOnIndexTerm?.id,
+				postType: select('core/editor').getCurrentPostType(),
+			};
+		}, []);
 
 	const isHiddenOnIndex =
 		hiddenOnIndexTermId !== null &&
 		hiddenOnIndexTermId !== undefined &&
 		(selectedPostVisibilityTerms ?? []).includes(hiddenOnIndexTermId);
-	const isHiddenOnSearch =
-		hiddenOnSearchTermId !== null &&
-		hiddenOnSearchTermId !== undefined &&
-		(selectedPostVisibilityTerms ?? []).includes(hiddenOnSearchTermId);
 
 	const [seoData, setSeoData] = useEntityProp(
 		'postType',
@@ -75,51 +69,29 @@ function PRCPostVisibility() {
 	return (
 		<>
 			<PluginPostStatusInfo>
-				<label htmlFor="hide-on-index-toggle">
-					Hide on Publications Archive
-				</label>
-				<FormToggle
-					id="hide-on-index-toggle"
+				<CheckboxControl
+					label="Hide on publications archive"
+					help="Excludes this post from /publications and other publication listings."
 					checked={isHiddenOnIndex}
-					help="If selected, this post will be hidden on our internal /publications."
-					onChange={() =>
-						handleVisibilityToggle(
-							hiddenOnIndexTermId,
-							!isHiddenOnIndex
-						)
+					onChange={(checked) =>
+						handleVisibilityToggle(hiddenOnIndexTermId, checked)
 					}
-				/>
-			</PluginPostStatusInfo>
-			<PluginPostStatusInfo>
-				<label htmlFor="hide-on-search-toggle">
-					Hide on Internal Search
-				</label>
-				<FormToggle
-					id="hide-on-search-toggle"
-					checked={isHiddenOnSearch}
-					help="If selected, this post will be hidden on our internal /search."
-					onChange={() =>
-						handleVisibilityToggle(
-							hiddenOnSearchTermId,
-							!isHiddenOnSearch
-						)
-					}
+					__nextHasNoMarginBottom
 				/>
 			</PluginPostStatusInfo>
 			{hasSEOData && (
 				<PluginPostStatusInfo>
-					<label htmlFor="hide-on-google-toggle">
-						Hide from Search Engines
-					</label>
-					<FormToggle
-						id="hide-on-google-toggle"
+					<CheckboxControl
+						label="Hide from search engines"
+						help="Asks search engines like Google not to index this post."
 						checked={seoData?.noindex || false}
-						onChange={() =>
+						onChange={(checked) =>
 							setSeoData({
 								...(seoData || {}),
-								noindex: !seoData?.noindex,
+								noindex: checked,
 							})
 						}
+						__nextHasNoMarginBottom
 					/>
 				</PluginPostStatusInfo>
 			)}
