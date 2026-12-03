@@ -1,5 +1,5 @@
 
-> @prc/publication-listing@1.1.4 build
+> @prc/publication-listing@1.2.0 build
 > wp-scripts build
 
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
@@ -19,4 +19,4 @@ orphan modules 1.71 KiB [1m[33m[orphan][39m[22m 9 modules
 built modules 4.92 KiB [1m[33m[built][39m[22m
   [1m./src/core-query/index.js + 2 modules[39m[22m 1.56 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1m./src/post-visibility/index.js + 7 modules[39m[22m 3.35 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 1784 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 2565 ms
